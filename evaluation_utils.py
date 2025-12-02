@@ -610,6 +610,8 @@ def evaluate_sdf_model(sdf_model, points, occupancy, device='cuda',
     precision = true_pos / (pred_pos + 1e-8)
     recall = true_pos / (actual_pos + 1e-8)
     
+    print(f"IoU: {iou:.4f} | Accuracy: {accuracy:.4f} | Precision: {precision:.4f} | Recall: {recall:.4f}")
+    
     return {
         'iou': float(iou),
         'accuracy': float(accuracy),
