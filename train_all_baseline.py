@@ -1,14 +1,18 @@
 """Script to train all 5 object models using the baseline SphereNet."""
+
 import subprocess
 import sys
+from utils.defaults import (DOG, HAND, POT, ROD, SOFA,
+                            NUM_SPHERES, SPHERENET_NUM_EPOCHS, SPHERENET_LEARNING_RATE)
 
 # List of all objects to train
-objects = ['dog', 'hand', 'pot', 'rod', 'sofa']
+objects = [DOG, HAND, POT, ROD, SOFA]
 
 # Training parameters
-num_spheres = 256
-num_epochs = 256
-learning_rate = 0.0005
+# Defaults: Number of spheres = 256, epochs = 256, learning rate = 5e-4
+num_spheres = NUM_SPHERES
+num_epochs = SPHERENET_NUM_EPOCHS
+learning_rate = SPHERENET_LEARNING_RATE
 use_additional_losses = True
 
 print("=" * 60)

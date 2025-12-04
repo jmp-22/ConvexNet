@@ -2,7 +2,7 @@
 # Part of the code in adopted from DualSDF repository.
 import torch
 import torch.nn as nn
-from dgcnn import DGCNNFeat
+from utils.dgcnn import DGCNNFeat
 
 def bsmin(a, dim, k=22.0, keepdim=False):
     dmix = -torch.logsumexp(-k * a, dim=dim, keepdim=keepdim) / k

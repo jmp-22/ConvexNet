@@ -6,11 +6,11 @@ import torch.nn as nn
 import os
 import trimesh
 import argparse
-from dgcnn import DGCNNFeat
-from spherenet import *
+from utils.dgcnn import DGCNNFeat
+from utils.spherenet import *
+from utils.defaults import ORIGNAL_MODELS_DIR, SPHERENET_MODELS_DIR, NUM_SPHERES, SPHERENET_NUM_EPOCHS
 
 MODELS_LOCATION = 'original_models'
-NUM_SPHERES = 256
 
 def visualise_spheres(sphere_params, reference_model, save_path=None):
     sphere_params = sphere_params.cpu().detach().numpy()
@@ -208,17 +208,19 @@ def main():
     parser.add_argument('--object', type=str, default='dog',
                         choices=['dog', 'hand', 'pot', 'rod', 'sofa'],
                         help='Object to train on (default: dog)')
-    parser.add_argument('--num-spheres', type=int, default=256,
+    parser.add_argument('--num-spheres', type=int, default=NUM_SPHERES,
                         help='Number of sphere primitives (default: 256)')
-    parser.add_argument('--num-epochs', type=int, default=500,
+    parser.add_argument('--num-epochs', type=int, default=SPHERENET_NUM_EPOCHS,
                         help='Number of training epochs (default: 500)')
     parser.add_argument('--learning-rate', type=float, default=0.0005,
                         help='Learning rate (default: 0.0005)')
     parser.add_argument('--device', type=str, default=None,
                         choices=['cuda', 'cpu'],
                         help='Device to use (default: auto-detect, currently forced to cpu)')
-    parser.add_argument('--use-additional-losses', action='store_true',
-                        help='Enable additional regularization losses')
+    parser.add_argument('--simple-loss', action='store_true', default=False,
+                        help='Disable additional regularization losses')
+    
+    # Additional loss weights, don't touch unless you want to experiment
     parser.add_argument('--overlap-weight', type=float, default=0.01,
                         help='Weight for sphere overlap loss (default: 0.01)')
     parser.add_argument('--radius-weight', type=float, default=0.01,
@@ -231,7 +233,7 @@ def main():
     args = parser.parse_args()
     name = args.object
 
-    filepath = os.path.join(MODELS_LOCATION, name, 'surface_points.ply')
+    filepath = os.path.join(ORIGNAL_MODELS_DIR, name, 'surface_points.ply')
     pcd_model = trimesh.load(filepath)
 
     points, values = open_model(name)
@@ -247,8 +249,8 @@ def main():
     print(f"  Epochs: {args.num_epochs}")
     print(f"  Learning rate: {args.learning_rate}")
     print(f"  Device: {device}")
-    print(f"  Additional losses: {args.use_additional_losses}")
-    if args.use_additional_losses:
+    print(f"  Additional losses: {not args.simple_loss}")
+    if not args.simple_loss:
         print(f"    - Overlap weight: {args.overlap_weight}")
         print(f"    - Radius weight: {args.radius_weight}")
         print(f"    - Coverage weight: {args.coverage_weight}")
@@ -263,14 +265,7 @@ def main():
         sphere_sdf, sphere_params = model(
             surface_pointcloud.unsqueeze(0).transpose(2, 1), points
         )
-        ### Explain why the following line is necessary and what does it do###
         sphere_sdf = bsmin(sphere_sdf, dim=-1).to(device)
-
-        ### Your code here ###
-        ### Determine the loss function to train the model, i.e. the mean squared error between gt sdf field and predicted sdf field. ###
-        ### Bonus: Design additional losses that helps to achieve a better result. ###
-        # sphere_sdf is the predicted sdf values for the points
-        # values is the ground truth sdf values for the points (from the dataset)
         
         # Primary reconstruction loss: MSE between predicted and GT SDF
         diff = sphere_sdf - values
@@ -279,7 +274,7 @@ def main():
         # Additional regularization losses (optional)
         loss_components = {'mse': mseloss.item()}
         
-        if args.use_additional_losses:
+        if not args.simple_loss:
             # 1. Overlap loss: discourage overlapping spheres
             loss_overlap = sphere_overlap_loss(sphere_params)
             loss_components['overlap'] = loss_overlap.item()
@@ -305,8 +300,6 @@ def main():
         else:
             loss = mseloss
 
-        ### End of your code ###
-
         loss.backward()
         optimizer.step()
         
@@ -317,13 +310,12 @@ def main():
                 loss_str += f" | {key}: {value:.6f}"
             print(loss_str)
         
-    output_dir = f"./spherenet_models/{name}"
-    os.makedirs(output_dir, exist_ok=True)
+    os.makedirs(SPHERENET_MODELS_DIR, exist_ok=True)
     
-    np.save(os.path.join(output_dir, f"sphere_params_{args.num_spheres}.npy"), sphere_params.cpu().detach().numpy())
+    np.save(os.path.join(SPHERENET_MODELS_DIR, args.object, f"{args.num_spheres}_{args.num_epochs}_params.npy"), sphere_params.cpu().detach().numpy())
     
     # Save the trained model
-    model_save_path = os.path.join(output_dir, f"spherenet_{args.num_spheres}.pth")
+    model_save_path = os.path.join(SPHERENET_MODELS_DIR, args.object, f"{args.num_spheres}_{args.num_epochs}_model.pth")
     torch.save({
         'model_state_dict': model.state_dict(),
         'num_spheres': args.num_spheres,
@@ -333,7 +325,7 @@ def main():
     
     print(sphere_params)
 
-    visualise_spheres(sphere_params, reference_model=pcd_model, save_path=os.path.join(output_dir, f"spheres_{args.num_spheres}.obj"))
+    visualise_spheres(sphere_params, reference_model=pcd_model, save_path=os.path.join(SPHERENET_MODELS_DIR, args.object, f"{args.num_spheres}_{args.num_epochs}_object.obj"))
 
 
 if __name__ == "__main__":

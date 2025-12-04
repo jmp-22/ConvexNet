@@ -3,13 +3,16 @@ import torch
 import trimesh
 from scipy.spatial import cKDTree
 import pandas as pd
-from typing import Dict, List, Tuple
+from typing import Dict
+
+from utils.convex import ConvexPrimitives
+
 
 # ============================================================================
 # METRIC 1: VOLUMETRIC IoU
 # ============================================================================
 
-def compute_volumetric_iou(model, points, occupancy, n_test_points=50000, device='cuda'):
+def compute_volumetric_iou(model, points, occupancy, n_test_points=50000, device='cpu'):
     """
     Compute Intersection over Union using dense point sampling.
     
@@ -256,7 +259,7 @@ def compute_fscore_at_threshold(pred_meshes, gt_points, gt_occupancy,
 # ============================================================================
 
 def evaluate_model_comprehensive(model, points, occupancy, pred_meshes=None,
-                                device='cuda', n_test_points=50000):
+                                device='cpu', n_test_points=50000):
     """
     Run all evaluation metrics on a trained model.
     
@@ -288,31 +291,32 @@ def evaluate_model_comprehensive(model, points, occupancy, pred_meshes=None,
     print(f"  Precision: {iou_metrics['precision']:.4f}")
     print(f"  Recall: {iou_metrics['recall']:.4f}")
     
+    # TODO: Implement surface metrics when meshes are available
     # 2. Extract meshes if not provided
-    if pred_meshes is None:
-        print("\n[2/3] Extracting meshes...")
-        from mesh_extraction import extract_all_convex_meshes
-        pred_meshes, _ = extract_all_convex_meshes(model, device)
+    # if pred_meshes is None:
+    #     print("\n[2/3] Extracting meshes...")
+    #     from mesh_extraction import extract_all_convex_meshes
+    #     pred_meshes, _ = extract_all_convex_meshes(model, device)
         
-        if len(pred_meshes) == 0:
-            print("  Warning: No valid meshes extracted. Skipping surface metrics.")
-            return metrics
+    #     if len(pred_meshes) == 0:
+    #         print("  Warning: No valid meshes extracted. Skipping surface metrics.")
+    #         return metrics
     
-    # 3. Chamfer Distance
-    print("\n[3/3] Computing Chamfer Distance...")
-    chamfer_metrics = compute_chamfer_distance(pred_meshes, points, occupancy)
-    metrics.update(chamfer_metrics)
+    # # 3. Chamfer Distance
+    # print("\n[3/3] Computing Chamfer Distance...")
+    # chamfer_metrics = compute_chamfer_distance(pred_meshes, points, occupancy)
+    # metrics.update(chamfer_metrics)
     
-    print(f"  Chamfer Distance: {chamfer_metrics['chamfer_distance']:.6f}")
-    print(f"  Hausdorff Distance: {chamfer_metrics['hausdorff_distance']:.6f}")
+    # print(f"  Chamfer Distance: {chamfer_metrics['chamfer_distance']:.6f}")
+    # print(f"  Hausdorff Distance: {chamfer_metrics['hausdorff_distance']:.6f}")
     
-    # 4. F-Score at multiple thresholds
-    print("\nComputing F-Scores at multiple thresholds...")
-    for tau in [0.01, 0.02, 0.05]:
-        fscore_metrics = compute_fscore_at_threshold(pred_meshes, points, 
-                                                     occupancy, threshold=tau)
-        metrics[f'f_score_tau_{tau}'] = fscore_metrics['f_score']
-        print(f"  F-Score @ τ={tau}: {fscore_metrics['f_score']:.4f}")
+    # # 4. F-Score at multiple thresholds
+    # print("\nComputing F-Scores at multiple thresholds...")
+    # for tau in [0.01, 0.02, 0.05]:
+    #     fscore_metrics = compute_fscore_at_threshold(pred_meshes, points, 
+    #                                                  occupancy, threshold=tau)
+    #     metrics[f'f_score_tau_{tau}'] = fscore_metrics['f_score']
+    #     print(f"  F-Score @ τ={tau}: {fscore_metrics['f_score']:.4f}")
     
     print("\n" + "=" * 60)
     
@@ -556,7 +560,7 @@ def load_spherenet_model(checkpoint_path, model_class, **model_kwargs):
     return model
 
 
-def evaluate_sdf_model(sdf_model, points, occupancy, device='cuda', 
+def evaluate_sdf_model(sdf_model, points, occupancy, device='cpu', 
                        threshold=0.0):
     """
     Evaluate a model that outputs SDF values
@@ -650,7 +654,6 @@ def compare_convexnet_vs_spherenet(convex_model_path, spherenet_model_path,
     
     # Load ConvexNet (yours)
     print("\nLoading ConvexNet...")
-    from your_training_module import ConvexPrimitives
     convex_model = ConvexPrimitives(K=K, H=H)
     convex_model.load_state_dict(torch.load(convex_model_path))
     convex_model = convex_model.to(device)
@@ -672,7 +675,6 @@ def compare_convexnet_vs_spherenet(convex_model_path, spherenet_model_path,
     print("="*60)
     
     # Evaluate ConvexNet
-    from evaluation_metrics import evaluate_model_comprehensive
     convex_metrics = evaluate_model_comprehensive(
         convex_model, points, occupancy, device=device
     )
@@ -695,7 +697,6 @@ def compare_convexnet_vs_spherenet(convex_model_path, spherenet_model_path,
     print("\nExtracting SphereNet geometry for Chamfer distance...")
     spherenet_meshes = extract_spherenet_meshes(spherenet_model, device)
     
-    from evaluation_metrics import compute_chamfer_distance
     spherenet_chamfer = compute_chamfer_distance(
         spherenet_meshes, points, occupancy
     )
@@ -712,7 +713,7 @@ def compare_convexnet_vs_spherenet(convex_model_path, spherenet_model_path,
     return comparison
 
 
-def extract_spherenet_meshes(spherenet_model, device='cuda'):
+def extract_spherenet_meshes(spherenet_model, device='cpu'):
     """
     Extract sphere meshes from SphereNet for visualization/Chamfer distance
     
@@ -751,39 +752,3 @@ def extract_spherenet_meshes(spherenet_model, device='cuda'):
             meshes.append(sphere)
     
     return meshes
-
-# ============================================================================
-# USAGE EXAMPLE
-# ============================================================================
-
-# if __name__ == '__main__':
-#     """
-#     Example: Evaluate on all 5 shapes and create comparison table
-#     """
-    
-#     # Example structure:
-#     # shapes = ['dog', 'hand', 'pot', 'sofa', 'rod']
-#     # results = {}
-#     #
-#     # for shape_name in shapes:
-#     #     # Load data
-#     #     data = np.load(f'{shape_name}.npz')
-#     #     points = data['points']
-#     #     occupancy = data['occupancy']
-#     #     
-#     #     # Evaluate baseline
-#     #     baseline_metrics = evaluate_baseline('convex_hull', points, occupancy)
-#     #     
-#     #     # Evaluate your model
-#     #     model = load_trained_model(f'{shape_name}_model.pth')
-#     #     our_metrics = evaluate_model_comprehensive(model, points, occupancy)
-#     #     
-#     #     results[shape_name] = {
-#     #         'baseline': baseline_metrics,
-#     #         'ours': our_metrics
-#     #     }
-#     #
-#     # # Create comparison table
-#     # df = create_comparison_table(results, 'results_table.csv')
-    
-#     print("Evaluation module loaded. Import functions to use them.")
