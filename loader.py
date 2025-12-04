@@ -10,6 +10,7 @@ import numpy as np
 import os
 import plotly.graph_objects as go # using plotly for 3D visualization in browser
 import pandas as pd
+from utils.defaults import DOG, HAND, POT, ROD, SOFA, ORIGNAL_MODELS_DIR, DATA_DIR
 
 DOG = 'dog'
 HAND = 'hand'
@@ -17,8 +18,8 @@ POT = 'pot'
 ROD = 'rod'
 SOFA = 'sofa'
 
-MODELS_LOCATION = 'original_models'
-EXPORT_LOCATION = 'preprocessed_data'
+MODELS_LOCATION = ORIGNAL_MODELS_DIR
+EXPORT_LOCATION = DATA_DIR
 
 
 # visualize the points in 3D, color-coded by their occupancy
@@ -86,7 +87,7 @@ def plot_sdf_3d(points, occupancy, title='SDF points (x,y,z,sdf)', max_points=10
 # Get sdf points and sdf_values from 'model'.npz
 # Return points and occupancy values
 def open_model(model):
-    filepath = os.path.join(MODELS_LOCATION, model, 'voxel_and_sdf.npz')
+    filepath = os.path.join(ORIGNAL_MODELS_DIR, model, 'voxel_and_sdf.npz')
     data = np.load(filepath)
     sdf_points = data['sdf_points']
     sdf_values = data['sdf_values']
@@ -113,6 +114,7 @@ inside points more heavily or conducting some tests sampling equal numbers of po
 os.makedirs(EXPORT_LOCATION, exist_ok=True)  # create export folder if it doesn't exist
 
 for key, value in data.items():
+    shape = key
     points = value['points']
     occupancy = value['occupancy']
     print(f"Model: {key}")
@@ -121,7 +123,7 @@ for key, value in data.items():
     print(f"\tTotal points: {len(points)}")
     
     # Export filtered point + occupancy data
-    filepath = os.path.join(EXPORT_LOCATION, f'{key}_points_occupancy.npz')
+    filepath = os.path.join(DATA_DIR, shape, 'points_occupancy.npz')
     np.savez_compressed(
         filepath,
         points=points[:, :3],   # N×3
@@ -129,7 +131,7 @@ for key, value in data.items():
     )
 
 # Test loading exported data
-filepath = os.path.join(EXPORT_LOCATION, 'dog_points_occupancy.npz')
+filepath = os.path.join(DATA_DIR, DOG, 'points_occupancy.npz')
 test_data = np.load(filepath)
 
 test_points = test_data['points']
