@@ -10,7 +10,7 @@ objects = [DOG, HAND, POT, ROD, SOFA]
 
 # Training parameters
 # Defaults: Number of spheres = 256, epochs = 256, learning rate = 5e-4
-num_spheres = NUM_SPHERES
+num_spheres = 64
 num_epochs = SPHERENET_NUM_EPOCHS
 learning_rate = SPHERENET_LEARNING_RATE
 use_additional_losses = True
@@ -40,11 +40,7 @@ for i, obj in enumerate(objects, 1):
         "--num-epochs", str(num_epochs),
         "--learning-rate", str(learning_rate)
     ]
-    
-    # Add additional losses flag if enabled
-    if use_additional_losses:
-        cmd.append("--use-additional-losses")
-    
+        
     # Run training
     try:
         subprocess.run(cmd, check=True)
