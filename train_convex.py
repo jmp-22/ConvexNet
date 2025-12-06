@@ -102,10 +102,16 @@ def train_convex_model(
         loss_total.backward()
         optimizer.step()
 
-        # Clamp smoothness to positive values
+        # Clamp and normalize parameters after each gradient step
         with torch.no_grad():
-            model.smoothness.data = torch.clamp(model.smoothness.data, min=0.01) # smoothness clamp
-            # added clamp to translations to make sure convexes don't go too far away
+            # Normalize plane normals to unit length
+            norms = torch.norm(model.plane_normals.data, dim=-1, keepdim=True)
+            model.plane_normals.data = model.plane_normals.data / (norms + 1e-8)
+            
+            # Clamp smoothness to positive values
+            model.smoothness.data = torch.clamp(model.smoothness.data, min=0.01)
+            
+            # Clamp translations to keep convexes near the origin
             model.translations.data = torch.clamp(model.translations.data, -2.5, 2.5)
 
         # Logging
@@ -237,7 +243,7 @@ def main():
                         help='Object to train on (default: dog)')
     parser.add_argument('--num-convexes', type=int, default=NUM_CONVEXES,
                         help=f'Number of convex primitives (default: {NUM_CONVEXES})')
-    parser.add_argument('--planes-per-convex', type=int, default=PLANES_PER_CONVEX,
+    parser.add_argument('--num-planes', type=int, default=PLANES_PER_CONVEX,
                         help=f'Number of planes per convex (default: {PLANES_PER_CONVEX})')
     parser.add_argument('--num-iterations', type=int, default=NUM_ITERATIONS,
                         help=f'Number of training iterations (default: {NUM_ITERATIONS})')
@@ -283,7 +289,7 @@ def main():
     print(f"\nTraining Configuration:")
     print(f"  Object: {args.object}")
     print(f"  Number of convexes: {args.num_convexes}")
-    print(f"  Planes per convex: {args.planes_per_convex}")
+    print(f"  Planes per convex: {args.num_planes}")
     print(f"  Iterations: {args.num_iterations}")
     print(f"  Batch size: {args.batch_size}")
     print(f"  Learning rate: {args.learning_rate}")
@@ -293,7 +299,7 @@ def main():
         points,
         occupancy,
         K=args.num_convexes,
-        H=args.planes_per_convex,
+        H=args.num_planes,
         num_iterations=args.num_iterations,
         batch_size=args.batch_size,
         lr=args.learning_rate,
@@ -328,7 +334,7 @@ def main():
         # Use default save path with timestamp
         current_time = datetime.now().strftime("%Y%m%d_%H%M%S")
         os.makedirs(CONVEX_MODELS_DIR, exist_ok=True)
-        filepath = os.path.join(CONVEX_MODELS_DIR, args.object, f"{args.num_convexes}_{args.planes_per_convex}_{args.num_iterations}.pth")
+        filepath = os.path.join(CONVEX_MODELS_DIR, args.object, f"{args.num_convexes}_{args.num_planes}_{args.num_iterations}.pth")
 
     torch.save(model.state_dict(), filepath)
     print(f"\nModel saved to {filepath}")
@@ -343,7 +349,7 @@ def main():
         'training_config': {
             'object': args.object,
             'num_convexes': args.num_convexes,
-            'planes_per_convex': args.planes_per_convex,
+            'planes_per_convex': args.num_planes,
             'num_iterations': args.num_iterations,
             'batch_size': args.batch_size,
             'learning_rate': args.learning_rate,

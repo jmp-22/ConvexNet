@@ -61,7 +61,7 @@ def main():
             "train_convex.py",
             "--object", obj,
             "--num-convexes", str(args.num_convexes),
-            "--planes-per-convex", str(args.num_planes),
+            "--num-planes", str(args.num_planes),
             "--num-iterations", str(args.num_iterations),
             "--batch-size", str(args.batch_size),
             "--learning-rate", str(args.learning_rate)
