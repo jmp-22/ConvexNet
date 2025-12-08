@@ -10,7 +10,7 @@ from torch.optim import Adam
 import json
 from utils.convex import ConvexPrimitives, weighted_reconstruction_loss, uniqueness_loss, compactness_loss, translation_loss, shape_uniqueness_loss
 from utils.defaults import (DOG, HAND, POT, ROD, SOFA, DATA_DIR, CONVEX_MODELS_DIR,
-                            NUM_CONVEXES, PLANES_PER_CONVEX, NUM_ITERATIONS, BATCH_SIZE, LEARNING_RATE,)
+                            NUM_CONVEXES, PLANES_PER_CONVEX, NUM_ITERATIONS, BATCH_SIZE, LEARNING_RATE, PLOT)
 
 GT_DATA_LOCATION = DATA_DIR
 MODEL_SAVE_LOCATION = CONVEX_MODELS_DIR
@@ -23,6 +23,7 @@ def train_convex_model(
     K=16,
     H=15,
     num_iterations=5000,
+    temperature=1.0,
     batch_size=8192,
     lr=1e-3,
     device="cpu",
@@ -49,7 +50,7 @@ def train_convex_model(
     occupancy = torch.tensor(occupancy, dtype=torch.float32, device=device)
 
     # Initialize model
-    model = ConvexPrimitives(K=K, H=H).to(device)
+    model = ConvexPrimitives(K=K, H=H, temperature=temperature).to(device)
 
     # Adam Optimizer - used in CvxNet paper
     optimizer = Adam(model.parameters(), lr=lr)
@@ -247,6 +248,8 @@ def main():
                         help=f'Number of planes per convex (default: {PLANES_PER_CONVEX})')
     parser.add_argument('--num-iterations', type=int, default=NUM_ITERATIONS,
                         help=f'Number of training iterations (default: {NUM_ITERATIONS})')
+    parser.add_argument('--temp', type=float, default=1.0,
+                        help=f'Temperature factor to apply to sigmoid')
     parser.add_argument('--batch-size', type=int, default=BATCH_SIZE,
                         help=f'Batch size (default: {BATCH_SIZE})')
     parser.add_argument('--learning-rate', type=float, default=LEARNING_RATE,
@@ -262,7 +265,6 @@ def main():
     args = parser.parse_args()
     
     if args.plot:
-        global PLOT
         PLOT = True
     else:
         PLOT = False
@@ -301,6 +303,7 @@ def main():
         K=args.num_convexes,
         H=args.num_planes,
         num_iterations=args.num_iterations,
+        temperature=args.temp,
         batch_size=args.batch_size,
         lr=args.learning_rate,
         device=device,

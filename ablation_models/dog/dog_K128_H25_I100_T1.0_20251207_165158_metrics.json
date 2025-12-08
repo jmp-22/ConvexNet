@@ -1,0 +1,45 @@
+{
+  "training_config": {
+    "object": "dog",
+    "num_convexes": 128,
+    "planes_per_convex": 25,
+    "num_iterations": 100,
+    "batch_size": 8192,
+    "learning_rate": 0.003,
+    "device": "cpu"
+  },
+  "final_metrics": {
+    "accuracy": 0.9326199889183044,
+    "iou": 0.21823877479960754,
+    "precision": 0.6437371663222323,
+    "recall": 0.24821852731558694
+  },
+  "training_losses": {
+    "total": [
+      0.29894325137138367
+    ],
+    "reconstruction": [
+      0.25
+    ],
+    "uniqueness": [
+      0.34496980905532837
+    ],
+    "compactness": [
+      0.2490634173154831
+    ]
+  },
+  "model_statistics": {
+    "offset_min": -1.5257411003112793,
+    "offset_max": 1.5328017473220825,
+    "offset_mean": 0.0005861753015778959,
+    "offset_std": 0.30982860922813416,
+    "translation_min": -1.1513738632202148,
+    "translation_max": 1.1473736763000488,
+    "translation_mean": [
+      -0.0198434479534626,
+      0.05788862705230713,
+      -0.016795502975583076
+    ]
+  },
+  "timestamp": "2025-12-07T16:52:19.765341"
+}
