@@ -172,6 +172,12 @@ def main():
     parser = argparse.ArgumentParser(description="Run ablation study for ConvexNet models")
     parser.add_argument('--objects', nargs='*', default=OBJECTS,
                         help='Which objects to run (default: all 5)')
+    parser.add_argument('--object', type=str, default=None, choices=OBJECTS,
+                        help='Single object to run (overrides --objects)')
+    parser.add_argument('--fixed-k', type=int, default=None,
+                        help='Fix number of convexes for a temperature sweep (requires single object)')
+    parser.add_argument('--fixed-h', type=int, default=None,
+                        help='Fix number of planes per convex for a temperature sweep (requires single object)')
     parser.add_argument('--iterations', type=int, default=5000,
                         help='Training iterations per run')
     parser.add_argument('--batch-size', type=int, default=8192)
@@ -205,13 +211,30 @@ def main():
         except Exception:
             device = 'cpu'
 
-    experiments = build_experiment_list()
-
+    # Construct planned runs. Support a special mode: if the user specifies
+    # --object (single object) together with --fixed-k and --fixed-h, then
+    # build runs that sweep only temperatures for that fixed (K, H).
     planned_runs = []
-    for obj in args.objects:
-        for (k, h) in experiments:
-            for t in temps:
-                planned_runs.append({'object': obj, 'K': k, 'H': h, 'iters': args.iterations, 'temp': t})
+
+    # Determine target objects list (single-object overrides --objects)
+    if args.object:
+        target_objects = [args.object]
+    else:
+        target_objects = args.objects
+
+    if args.fixed_k is not None and args.fixed_h is not None:
+        # Require a single object for fixed-K/H temperature sweep
+        if len(target_objects) != 1:
+            print("Warning: --fixed-k/--fixed-h require a single object. Using the first object from the list.")
+        obj = target_objects[0]
+        for t in temps:
+            planned_runs.append({'object': obj, 'K': args.fixed_k, 'H': args.fixed_h, 'iters': args.iterations, 'temp': t})
+    else:
+        experiments = build_experiment_list()
+        for obj in target_objects:
+            for (k, h) in experiments:
+                for t in temps:
+                    planned_runs.append({'object': obj, 'K': k, 'H': h, 'iters': args.iterations, 'temp': t})
 
     if args.dry_run:
         print("Planned experiments:")
