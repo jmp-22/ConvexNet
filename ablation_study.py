@@ -227,7 +227,7 @@ def main():
         print("Note: training functions are importable. Use --in-process to run in-process and avoid subprocess overhead.")
 
     # Path to summary CSV for easy plotting/analysis
-    summary_csv = os.path.join('models', 'abalation_summary.csv')
+    summary_csv = os.path.join('ablation_models', 'ablation_summary.csv')
 
     def append_summary_row(summary_path, row):
         import csv
