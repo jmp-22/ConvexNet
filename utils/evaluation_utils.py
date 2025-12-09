@@ -293,22 +293,22 @@ def evaluate_model_comprehensive(model, points, occupancy, pred_meshes=None,
     
     # TODO: Implement surface metrics when meshes are available
     # 2. Extract meshes if not provided
-    # if pred_meshes is None:
-    #     print("\n[2/3] Extracting meshes...")
-    #     from mesh_extraction import extract_all_convex_meshes
-    #     pred_meshes, _ = extract_all_convex_meshes(model, device)
-        
-    #     if len(pred_meshes) == 0:
-    #         print("  Warning: No valid meshes extracted. Skipping surface metrics.")
-    #         return metrics
+    if pred_meshes is None:
+        print("\n[2/3] Extracting meshes...")
+        from extract_mesh import extract_all_convex_meshes
+        pred_meshes, _ = extract_all_convex_meshes(model, False, device)
+
+        if len(pred_meshes) == 0:
+            print("  Warning: No valid meshes extracted. Skipping surface metrics.")
+            return metrics
     
     # # 3. Chamfer Distance
-    # print("\n[3/3] Computing Chamfer Distance...")
-    # chamfer_metrics = compute_chamfer_distance(pred_meshes, points, occupancy)
-    # metrics.update(chamfer_metrics)
+    print("\n[3/3] Computing Chamfer Distance...")
+    chamfer_metrics = compute_chamfer_distance(pred_meshes, points, occupancy)
+    metrics.update(chamfer_metrics)
     
-    # print(f"  Chamfer Distance: {chamfer_metrics['chamfer_distance']:.6f}")
-    # print(f"  Hausdorff Distance: {chamfer_metrics['hausdorff_distance']:.6f}")
+    print(f"  Chamfer Distance: {chamfer_metrics['chamfer_distance']:.6f}")
+    print(f"  Hausdorff Distance: {chamfer_metrics['hausdorff_distance']:.6f}")
     
     # # 4. F-Score at multiple thresholds
     # print("\nComputing F-Scores at multiple thresholds...")
@@ -577,7 +577,8 @@ def evaluate_sdf_model(sdf_model, points, occupancy, device='cpu',
     """
     sdf_model = sdf_model.to(device)
     sdf_model.eval()
-    
+    metrics = {}
+
     points_torch = torch.tensor(points, dtype=torch.float32, device=device)
     
     with torch.no_grad():
@@ -613,15 +614,29 @@ def evaluate_sdf_model(sdf_model, points, occupancy, device='cpu',
     
     precision = true_pos / (pred_pos + 1e-8)
     recall = true_pos / (actual_pos + 1e-8)
-    
-    print(f"IoU: {iou:.4f} | Accuracy: {accuracy:.4f} | Precision: {precision:.4f} | Recall: {recall:.4f}")
-    
-    return {
+
+    iou_metrics = {
         'iou': float(iou),
         'accuracy': float(accuracy),
         'precision': float(precision),
         'recall': float(recall)
     }
+    metrics.update(iou_metrics)
+
+    print(f"  IoU: {iou_metrics['iou']:.4f}")
+    print(f"  Accuracy: {iou_metrics['accuracy']:.4f}")
+    print(f"  Precision: {iou_metrics['precision']:.4f}")
+    print(f"  Recall: {iou_metrics['recall']:.4f}")
+
+    spherenet_meshes = extract_spherenet_meshes(sdf_model, device)
+    chamfer_metrics = compute_chamfer_distance(
+        spherenet_meshes, points, occupancy
+    )
+    metrics.update(chamfer_metrics)
+    print(f"  Chamfer Distance: {chamfer_metrics['chamfer_distance']:.6f}")
+    print(f"  Hausdorff Distance: {chamfer_metrics['hausdorff_distance']:.6f}")
+    print("\n" + "=" * 60)
+    return metrics
 
 
 # ============================================================================
@@ -739,9 +754,10 @@ def extract_spherenet_meshes(spherenet_model, device='cpu'):
             centers = spherenet_model.sphere_centers.cpu().numpy()
             radii = spherenet_model.sphere_radii.cpu().numpy()
         else:
-            # Alternative: forward pass might output sphere params
-            # You'll need to adjust based on SphereNet's actual interface
-            raise NotImplementedError("Need to extract sphere parameters from SphereNet")
+            sphere_params = spherenet_model.sphere_params.squeeze(0).cpu().numpy()
+            centers = sphere_params[:, :3]
+            radii   = sphere_params[:, 3]
+            # raise NotImplementedError("Need to extract sphere parameters from SphereNet")
     
     # Create sphere meshes
     meshes = []

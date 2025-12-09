@@ -127,7 +127,7 @@ def extract_convex_mesh(normals, offsets, translation=None, tolerance=1e-5):
         return None
 
 
-def extract_all_convex_meshes(model, device='cpu'):
+def extract_all_convex_meshes(model, logging=True, device='cpu'):
     """
     Extract meshes for all K convex primitives in the model.
     
@@ -137,6 +137,7 @@ def extract_all_convex_meshes(model, device='cpu'):
     
     Args:
         model: Trained ConvexPrimitives PyTorch model
+        logging: Whether to log output or not
         device: Device where model is located
         
     Returns:
@@ -153,10 +154,11 @@ def extract_all_convex_meshes(model, device='cpu'):
     with torch.no_grad():
         normals = model.plane_normals.cpu().numpy()       # [K, H, 3]
         offsets = model.plane_offsets.cpu().numpy()       # [K, H]
-    
-    print(f"Extracting meshes from {model.K} convex primitives...")
-    print(f"Each convex has {model.H} planes")
-    print(f"NOTE: Planes are in world space (translations not applied)\n")
+
+    if logging:
+        print(f"Extracting meshes from {model.K} convex primitives...")
+        print(f"Each convex has {model.H} planes")
+        print(f"NOTE: Planes are in world space (translations not applied)\n")
     
     # Process each convex primitive
     for k in range(model.K):
@@ -169,16 +171,17 @@ def extract_all_convex_meshes(model, device='cpu'):
         if mesh is not None and len(mesh.vertices) > 0:
             meshes.append(mesh)
             valid_indices.append(k)
-            print(f"  ✓ Convex {k:2d}: {len(mesh.vertices):4d} vertices, {len(mesh.faces):4d} faces")
+            if logging: print(f"  ✓ Convex {k:2d}: {len(mesh.vertices):4d} vertices, {len(mesh.faces):4d} faces")
         else:
             failed_reasons.append(k)
-            print(f"  ✗ Convex {k:2d}: Failed to extract (degenerate or no valid vertices)")
-    
-    print(f"\n{'='*60}")
-    print(f"Successfully extracted {len(meshes)}/{model.K} convex meshes")
-    if failed_reasons:
-        print(f"Failed convexes: {failed_reasons}")
-    print(f"{'='*60}\n")
+            if logging: print(f"  ✗ Convex {k:2d}: Failed to extract (degenerate or no valid vertices)")
+
+    if logging:
+        print(f"\n{'='*60}")
+        print(f"Successfully extracted {len(meshes)}/{model.K} convex meshes")
+        if failed_reasons:
+            print(f"Failed convexes: {failed_reasons}")
+        print(f"{'='*60}\n")
     
     model.train()
     return meshes, valid_indices

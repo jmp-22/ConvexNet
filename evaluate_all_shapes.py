@@ -21,15 +21,19 @@ class SphereNetWrapper(torch.nn.Module):
         super().__init__()
         self.spherenet = spherenet_model
         self.surface_points = surface_points
+        self.sphere_params = None
         
     def forward(self, query_points):
         """Forward pass that provides surface points to SphereNet."""
         # SphereNet expects surface_points in shape [1, 3, N]
         surface_batch = self.surface_points.unsqueeze(0).transpose(2, 1)
-        sphere_sdf, _ = self.spherenet(surface_batch, query_points)
+        sphere_sdf, sphere_params = self.spherenet(surface_batch, query_points)
         # Apply bsmin to get final SDF (minimum over all spheres)
         from utils.spherenet import bsmin
         sphere_sdf = bsmin(sphere_sdf, dim=-1)
+
+        self.sphere_params = sphere_params
+
         return sphere_sdf
 
 
