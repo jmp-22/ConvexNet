@@ -86,7 +86,7 @@ def process_model_and_get_data(num_convexes, num_planes, object, model_path):
 
 def main():
     INPUT_FILE = 'ablation_models/ablation_summary.csv'
-    OUTPUT_FILE = 'ablation_models/processed_test_data.csv'
+    OUTPUT_FILE = 'ablation_models/abalation_with_surface.csv'
 
     # 1. Read the CSV file
     df = pd.read_csv(INPUT_FILE)
