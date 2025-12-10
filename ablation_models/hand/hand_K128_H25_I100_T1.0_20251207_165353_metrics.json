@@ -1,0 +1,45 @@
+{
+  "training_config": {
+    "object": "hand",
+    "num_convexes": 128,
+    "planes_per_convex": 25,
+    "num_iterations": 100,
+    "batch_size": 8192,
+    "learning_rate": 0.003,
+    "device": "cpu"
+  },
+  "final_metrics": {
+    "accuracy": 0.959630012512207,
+    "iou": 0.1096162329066837,
+    "precision": 0.39507154212722523,
+    "recall": 0.13172541743935404
+  },
+  "training_losses": {
+    "total": [
+      0.3007144629955292
+    ],
+    "reconstruction": [
+      0.25
+    ],
+    "uniqueness": [
+      0.3493374288082123
+    ],
+    "compactness": [
+      0.25159281492233276
+    ]
+  },
+  "model_statistics": {
+    "offset_min": -1.5248448848724365,
+    "offset_max": 1.568932056427002,
+    "offset_mean": -0.0062493872828781605,
+    "offset_std": 0.3127443790435791,
+    "translation_min": -1.2708053588867188,
+    "translation_max": 1.3476784229278564,
+    "translation_mean": [
+      -0.006235374137759209,
+      -0.01930621638894081,
+      0.005020732060074806
+    ]
+  },
+  "timestamp": "2025-12-07T16:54:14.890765"
+}

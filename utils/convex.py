@@ -8,7 +8,7 @@ import torch.nn.functional as F
 class ConvexPrimitives(nn.Module):
     """Learnable convex decomposition using half-space constraints"""
 
-    def __init__(self, K=16, H=15):
+    def __init__(self, K=16, H=15, temperature=1.0):
         """
         Args:
             K: Number of convex primitives
@@ -31,6 +31,8 @@ class ConvexPrimitives(nn.Module):
 
         # Plane offsets (d in n·x + d = 0)
         self.plane_offsets = nn.Parameter(torch.randn(K, H) * 0.5)  # [K, H]
+        
+        self.temperature = temperature
         
     def forward(self, query_points):
         """
@@ -65,9 +67,7 @@ class ConvexPrimitives(nn.Module):
         # Sigmoid to convert to occupancy
         # Optional temperature to push outputs toward 0/1
         # value of temperature should probabily be minimal
-        # TODO: experiment with different temperatures
-        temperature = 1.1
-        convex_occ = torch.sigmoid(-lse * temperature)  # [N, K]
+        convex_occ = torch.sigmoid(-lse * self.temperature)  # [N, K]
 
         # Union of convexes: 1 - prod(1 - C_k)
         occupancy = 1 - torch.prod(1 - convex_occ + 1e-8, dim=-1)
@@ -146,7 +146,7 @@ def weighted_reconstruction_loss(pred_occ, gt_occ):
 
     # Compute weights (inverse frequency)
     weight_inside = n_outside / n_total
-    weight_outside = n_inside / n_total
+    weight_outside = n_inside / n_total * 1.0
 
     # Apply weights
     weights = torch.where(gt_occ > 0.5, weight_inside, weight_outside)

@@ -148,8 +148,8 @@ def extract_all_convex_meshes(model, logging=True, device='cpu'):
     
     meshes = []
     valid_indices = []
-    failed_reasons = []
-    
+    failed_reasons = {'extraction_failed': [], 'degenerate': []}
+        
     # Extract learned parameters as numpy arrays
     with torch.no_grad():
         normals = model.plane_normals.cpu().numpy()       # [K, H, 3]
