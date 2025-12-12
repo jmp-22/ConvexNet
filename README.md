@@ -20,9 +20,11 @@ Both models learn to predict **occupancy values** (inside=1, outside=0) for arbi
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### 1. Installation
+
+> Python 3.11 was used for this project
 
 ```bash
 # Clone the repository
@@ -44,7 +46,7 @@ pip install -r requirements.txt
 python loader.py
 ```
 
-### 3. Train Models
+### 3. Train Models - see options below
 
 ```bash
 # Train ConvexNet on a single shape
@@ -63,14 +65,14 @@ python train_all_baseline.py
 ### 4. Evaluate & Compare
 
 ```bash
-# Evaluate both models on all shapes
+# Evaluate both models on all shapes, using the best models from the ablation study
 python evaluate_all_shapes.py
 
 # Visualize predictions vs ground truth
 python visualize_predictions.py --object dog
 ```
 
-### 5. Extract Meshes
+### 5. Extract Meshes - see options below
 
 ```bash
 # Extract mesh from trained ConvexNet model
@@ -84,7 +86,7 @@ python extract_mesh.py --object dog
 ```
 CMPT464_GP/
 │
-├── 📊 Core Scripts
+├── Core Scripts
 │   ├── loader.py                  # Data loading & preprocessing
 │   ├── train_convex.py            # Train ConvexNet (single shape)
 │   ├── train_all_convex.py        # Train ConvexNet (all shapes)
@@ -95,7 +97,7 @@ CMPT464_GP/
 │   ├── visualize_predictions.py   # Visualization tools
 │   └── ablation_study.py          # Hyperparameter ablation experiments
 │
-├── 🔧 Utils
+├── Utils
 │   └── utils/
 │       ├── convex.py              # ConvexNet model definition
 │       ├── spherenet.py           # SphereNet model definition
@@ -103,7 +105,7 @@ CMPT464_GP/
 │       ├── evaluation_utils.py    # Metrics (IoU, Chamfer, etc.)
 │       └── defaults.py            # Default hyperparameters
 │
-├── 📦 Data & Models
+├── Data & Models
 │   ├── original_models/           # Raw 3D mesh files (.obj, .ply)
 │   ├── preprocessed_data/         # Point clouds + occupancy (.npz)
 │   ├── models/                    # Trained ConvexNet models
@@ -111,7 +113,7 @@ CMPT464_GP/
 │   ├── ablation_models/           # Ablation study results
 │   └── extracted_meshes/          # Reconstructed mesh files
 │
-├── 📓 Notebooks
+├── Notebooks
 │   └── notebooks/
 │       ├── loader.ipynb           # Data exploration notebook
 │       └── training.ipynb         # Training experiments notebook
@@ -169,6 +171,8 @@ SphereNet models are saved to  `/spherenet_models/{object}/`
 ## Ablation Study
 
 Run systematic experiments across hyperparameter configurations:
+
+> See more details on generating models and graphs in `ablation_study/README.md`
 
 ```bash
 # List planned experiments (dry run)
