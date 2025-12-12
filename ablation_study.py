@@ -15,6 +15,8 @@ import os
 import sys
 from datetime import datetime
 
+from utils.defaults import MODELS
+
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT_DIR)
 
@@ -26,7 +28,7 @@ except Exception:
     IN_PROCESS = False
 
 
-OBJECTS = ["dog", "hand", "pot", "rod", "sofa"]
+OBJECTS = MODELS  # ['dog', 'hand', 'pot', 'rod', 'sofa']
 
 # Quality sweep pairs (convexes, planes)
 QUALITY_SWEEP = [(4, 6), (16, 15), (32, 25), (64, 25), (128, 50)]
@@ -171,7 +173,7 @@ def build_experiment_list():
 def main():
     parser = argparse.ArgumentParser(description="Run ablation study for ConvexNet models")
     parser.add_argument('--objects', nargs='*', default=OBJECTS,
-                        help='Which objects to run (default: all 5)')
+                        help='Which objects to run (default: all 8 objects)')
     parser.add_argument('--object', type=str, default=None, choices=OBJECTS,
                         help='Single object to run (overrides --objects)')
     parser.add_argument('--fixed-k', type=int, default=None,
@@ -260,7 +262,9 @@ def main():
             'accuracy', 'iou', 'precision', 'recall',
             'final_total_loss', 'final_reconstruction_loss', 'final_uniqueness_loss', 'final_compactness_loss',
             'offset_min', 'offset_max', 'offset_mean', 'offset_std',
-            'metrics_path', 'model_path'
+            # surface accuracy metrics
+            # keep metrics_path and model_path before surface metrics as requested
+            'metrics_path', 'model_path', 'our_chamfer', 'baseline_chamfer', 'chamfer_improvement'
         ]
         # Ensure dir
         ensure_dir(os.path.dirname(summary_path) or '.')
@@ -270,6 +274,140 @@ def main():
             if write_header:
                 writer.writeheader()
             writer.writerow(row)
+
+
+    def compute_surface_accuracy(object_name: str, model_path: str, num_convexes: int = None, num_planes: int = None, device: str = None):
+        """Compute surface accuracy (chamfer distances) for our ConvexNet model and SphereNet baseline.
+
+        Returns a dict with keys: 'our_chamfer', 'baseline_chamfer', 'chamfer_improvement'.
+        On error or missing model files returns None.
+        """
+        try:
+            # local imports to avoid overhead if function not used
+            import os
+            import numpy as np
+            import torch
+            import trimesh
+
+            from utils import evaluation_utils
+            from utils.convex import ConvexPrimitives
+            from utils.defaults import SPHERENET_MODELS_DIR, ORIGNAL_MODELS_DIR, DATA_DIR
+            from utils.spherenet import SphereNet
+            from evaluate_all_shapes import SphereNetWrapper
+
+            if device is None:
+                device = 'cuda' if torch.cuda.is_available() else 'cpu'
+
+            if not os.path.exists(model_path):
+                # model not present; cannot compute surface accuracy
+                return None
+
+            # Load ground truth points and occupancy
+            data_location = os.path.join(DATA_DIR, object_name, "points_occupancy.npz")
+            data = np.load(data_location)
+            points = data['points']
+            occupancy = data['occupancy']
+
+            # Build and load our convex model if sizes provided
+            if num_convexes is None or num_planes is None:
+                # try to infer from filename (best-effort), else raise
+                # expected pattern: <object>_K{K}_H{H}_I... or similar in model_path
+                try:
+                    fname = os.path.basename(model_path)
+                    # look for K<num> and H<num>
+                    import re
+                    k_match = re.search(r'_K(\d+)_', fname)
+                    h_match = re.search(r'_H(\d+)_', fname)
+                    if k_match:
+                        num_convexes = int(k_match.group(1))
+                    if h_match:
+                        num_planes = int(h_match.group(1))
+                except Exception:
+                    pass
+
+            if num_convexes is None or num_planes is None:
+                # cannot proceed without model shape
+                return None
+
+            convex_model = ConvexPrimitives(K=int(num_convexes), H=int(num_planes))
+            state = torch.load(model_path, map_location=device)
+            # handle cases where the saved file is state_dict or wrapped
+            try:
+                convex_model.load_state_dict(state)
+            except Exception:
+                # maybe state contains a top-level dict
+                if isinstance(state, dict) and 'model_state_dict' in state:
+                    convex_model.load_state_dict(state['model_state_dict'])
+                else:
+                    # try to pass the full object if saved differently
+                    try:
+                        convex_model = state
+                    except Exception:
+                        pass
+
+            convex_model = convex_model.to(device)
+            convex_model.eval()
+
+            # Load SphereNet baseline and wrap with surface points
+            sphere_model_name = f"256_256_model.pth"
+            spherenet_model_location = os.path.join(SPHERENET_MODELS_DIR, object_name, sphere_model_name)
+
+            # Load surface points for SphereNet wrapper (used only if base model available)
+            surface_points_path = os.path.join(ORIGNAL_MODELS_DIR, object_name, 'surface_points.ply')
+            pcd_model = None
+            surface_points = None
+            try:
+                pcd_model = trimesh.load(surface_points_path)
+                surface_points = torch.from_numpy(pcd_model.vertices).float()
+            except Exception:
+                # If surface points are missing, we'll still attempt our model evaluation below
+                surface_points = None
+
+            # Evaluate our model first (always required)
+            our_metrics = evaluation_utils.evaluate_model_comprehensive(convex_model, points, occupancy, device=device)
+            our_ch = our_metrics.get('chamfer_distance') if our_metrics else None
+
+            # Try to load and evaluate SphereNet baseline; if unavailable or fails, skip baseline
+            base_ch = None
+            try:
+                if os.path.exists(spherenet_model_location) and surface_points is not None:
+                    spherenet_model = SphereNet(num_spheres=256)
+                    s_state = torch.load(spherenet_model_location, map_location=device)
+                    try:
+                        spherenet_model.load_state_dict(s_state['model_state_dict'])
+                    except Exception:
+                        try:
+                            spherenet_model.load_state_dict(s_state)
+                        except Exception:
+                            # couldn't load state dict; skip baseline
+                            spherenet_model = None
+                    if spherenet_model is not None:
+                        spherenet_model = spherenet_model.to(device)
+                        spherenet_model.eval()
+                        wrapped_model = SphereNetWrapper(spherenet_model, surface_points.to(device))
+                        wrapped_model = wrapped_model.to(device)
+                        wrapped_model.eval()
+                        baseline_metrics = evaluation_utils.evaluate_sdf_model(wrapped_model, points, occupancy, device=device)
+                        base_ch = baseline_metrics.get('chamfer_distance') if baseline_metrics else None
+            except Exception:
+                # any failure evaluating baseline should not prevent returning our results
+                base_ch = None
+
+            # Build return dict: always include our_chamfer if available; baseline fields may be None
+            result = {}
+            if our_ch is not None:
+                result['our_chamfer'] = float(our_ch)
+            else:
+                # cannot compute our chamfer -> give up
+                return None
+
+            result['baseline_chamfer'] = float(base_ch) if base_ch is not None else None
+            result['chamfer_improvement'] = (float(base_ch - our_ch) if (base_ch is not None) else None)
+            return result
+
+        except Exception as e:
+            print(f"compute_surface_accuracy error for {model_path}: {e}")
+            return None
 
     for idx, run in enumerate(planned_runs, 1):
         print(f"\n[{idx}/{len(planned_runs)}] Running: {run['object']} K={run['K']} H={run['H']} T={run['temp']}")
@@ -310,6 +448,9 @@ def main():
                 'offset_std': None,
                 'metrics_path': metrics_path,
                 'model_path': model_path,
+                'our_chamfer': None,
+                'baseline_chamfer': None,
+                'chamfer_improvement': None
             }
 
             # Extract standard metrics if available
@@ -343,6 +484,18 @@ def main():
                 except Exception:
                     # ignore extraction errors
                     pass
+
+            # Compute surface accuracy (chamfer) from models if model_path exists
+            try:
+                if model_path and os.path.exists(model_path):
+                    surf = compute_surface_accuracy(row['object'], model_path, num_convexes=row['num_convexes'], num_planes=row['num_planes'], device=device)
+                    if surf:
+                        row['our_chamfer'] = surf.get('our_chamfer')
+                        row['baseline_chamfer'] = surf.get('baseline_chamfer')
+                        row['chamfer_improvement'] = surf.get('chamfer_improvement')
+            except Exception:
+                # do not fail the whole run if surface accuracy fails
+                pass
 
             append_summary_row(summary_csv, row)
 

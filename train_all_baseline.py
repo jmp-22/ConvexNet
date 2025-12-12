@@ -2,15 +2,15 @@
 
 import subprocess
 import sys
-from utils.defaults import (DOG, HAND, POT, ROD, SOFA,
+from utils.defaults import (MODELS,
                             NUM_SPHERES, SPHERENET_NUM_EPOCHS, SPHERENET_LEARNING_RATE)
 
 # List of all objects to train
-objects = [DOG, HAND, POT, ROD, SOFA]
+objects = MODELS
 
 # Training parameters
 # Defaults: Number of spheres = 256, epochs = 256, learning rate = 5e-4
-num_spheres = 64
+num_spheres = NUM_SPHERES
 num_epochs = SPHERENET_NUM_EPOCHS
 learning_rate = SPHERENET_LEARNING_RATE
 use_additional_losses = True

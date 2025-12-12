@@ -9,7 +9,7 @@ import numpy as np
 from torch.optim import Adam
 import json
 from utils.convex import ConvexPrimitives, weighted_reconstruction_loss, uniqueness_loss, compactness_loss, translation_loss, shape_uniqueness_loss
-from utils.defaults import (DOG, HAND, POT, ROD, SOFA, DATA_DIR, CONVEX_MODELS_DIR,
+from utils.defaults import (DOG, MODELS, DATA_DIR, CONVEX_MODELS_DIR,
                             NUM_CONVEXES, PLANES_PER_CONVEX, NUM_ITERATIONS, BATCH_SIZE, LEARNING_RATE, PLOT)
 
 GT_DATA_LOCATION = DATA_DIR
@@ -240,7 +240,7 @@ def main():
     # Parse command-line arguments
     parser = argparse.ArgumentParser(description='Train convex primitive decomposition model')
     parser.add_argument('--object', type=str, default=DOG, 
-                        choices=[DOG, HAND, POT, ROD, SOFA],
+                        choices=MODELS,
                         help='Object to train on (default: dog)')
     parser.add_argument('--num-convexes', type=int, default=NUM_CONVEXES,
                         help=f'Number of convex primitives (default: {NUM_CONVEXES})')
@@ -265,6 +265,7 @@ def main():
     args = parser.parse_args()
     
     if args.plot:
+        global PLOT
         PLOT = True
     else:
         PLOT = False
@@ -336,7 +337,7 @@ def main():
     else:
         # Use default save path with timestamp
         current_time = datetime.now().strftime("%Y%m%d_%H%M%S")
-        os.makedirs(CONVEX_MODELS_DIR, exist_ok=True)
+        os.makedirs(os.path.join(CONVEX_MODELS_DIR, args.object), exist_ok=True)
         filepath = os.path.join(CONVEX_MODELS_DIR, args.object, f"{args.num_convexes}_{args.num_planes}_{args.num_iterations}.pth")
 
     torch.save(model.state_dict(), filepath)

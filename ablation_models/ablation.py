@@ -5,7 +5,7 @@
 import numpy as np
 import pandas as pd
 
-ablationdata = pd.read_csv("ablation_models/abalation_with_surface_extra.csv")
+ablationdata = pd.read_csv("ablation_models/ablation_summary.csv")
 
 def _rank_and_select_top(df: pd.DataFrame, k: int = 3):
 	# replicate the file's original ranking logic per-object and return top-k rows
@@ -29,7 +29,7 @@ def _rank_and_select_top(df: pd.DataFrame, k: int = 3):
 top_rows = []
 for obj in sorted(ablationdata['object'].unique()):
 	sub = ablationdata[ablationdata['object'] == obj]
-	top = _rank_and_select_top(sub, k=5)
+	top = _rank_and_select_top(sub, k=1)
 	top_rows.append(top)
 
 if top_rows:

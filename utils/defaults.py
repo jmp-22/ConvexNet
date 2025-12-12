@@ -6,6 +6,11 @@ HAND = 'hand'
 POT = 'pot'
 ROD = 'rod'
 SOFA = 'sofa'
+BUNNY = 'bunny'
+CHAIR = 'chair'
+STATUE = 'statue'
+
+MODELS = [DOG, HAND, POT, ROD, SOFA, BUNNY, CHAIR, STATUE]
 
 # Default paths
 ORIGNAL_MODELS_DIR = 'original_models'

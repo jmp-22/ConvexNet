@@ -3,7 +3,7 @@
 import subprocess
 import sys
 import argparse
-from utils.defaults import (DOG, HAND, POT, ROD, SOFA,
+from utils.defaults import (MODELS,
                             NUM_CONVEXES, PLANES_PER_CONVEX, NUM_ITERATIONS, 
                             BATCH_SIZE, LEARNING_RATE)
 
@@ -31,7 +31,7 @@ def main():
     args = parser.parse_args()
     
     # List of all objects to train
-    objects = [DOG, HAND, POT, ROD, SOFA]
+    objects = MODELS
     
     print("=" * 70)
     print("Training all 5 objects with ConvexNet")
