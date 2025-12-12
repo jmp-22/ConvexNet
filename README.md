@@ -1,10 +1,10 @@
-# CMPT 464 Final Project: Neural Convex Decomposition for 3D Shapes
+# CMPT 464 Final Project - Group 4: Neural Convex Decomposition for 3D Shapes
 
 A neural network approach for representing 3D shapes as unions of convex primitives, compared against a sphere-based baseline.
 
 ---
 
-## 📖 Overview
+## Overview
 
 This project implements and compares two neural implicit approaches for 3D shape representation:
 
@@ -81,7 +81,7 @@ python extract_mesh.py --object dog
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 CMPT464_GP/
