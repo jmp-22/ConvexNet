@@ -1,72 +1,274 @@
 {
+    "bunny": {
+        "ours": {
+            "iou": 0.76366723259503,
+            "accuracy": 0.98608,
+            "precision": 0.7654867256611114,
+            "recall": 0.9968971631161485,
+            "chamfer_distance": 0.024775470235091766,
+            "hausdorff_distance": 0.44979739482323094,
+            "pred_to_gt_mean": 0.022843879051997633,
+            "gt_to_pred_mean": 0.0267070614181859,
+            "config": {
+                "num_convexes": 64,
+                "num_planes": 25,
+                "num_iterations": 4000,
+                "temperature": 0.7,
+                "model_path": "ablation_models/bunny/bunny_K64_H25_I4000_T0.7_20251211_173654.pth"
+            }
+        },
+        "baseline": {
+            "iou": 0.7675579322632673,
+            "accuracy": 0.9674,
+            "precision": 0.7901497357598428,
+            "recall": 0.9640874082026114,
+            "chamfer_distance": 0.02685448282286806,
+            "hausdorff_distance": 0.23547072438872027,
+            "pred_to_gt_mean": 0.021219348066567882,
+            "gt_to_pred_mean": 0.03248961757916824,
+            "config": {
+                "num_spheres": 256,
+                "num_epochs": 256,
+                "model_path": "spherenet_models/bunny/256_256_model.pth"
+            }
+        }
+    },
+    "chair": {
+        "ours": {
+            "iou": 0.15708812260385932,
+            "accuracy": 0.9824,
+            "precision": 0.15723873441843492,
+            "recall": 0.9939393938791551,
+            "chamfer_distance": 0.06152000334750958,
+            "hausdorff_distance": 0.5459696376481709,
+            "pred_to_gt_mean": 0.08882941376283915,
+            "gt_to_pred_mean": 0.03421059293218002,
+            "config": {
+                "num_convexes": 32,
+                "num_planes": 15,
+                "num_iterations": 2000,
+                "temperature": 1.0,
+                "model_path": "ablation_models/chair/chair_K32_H15_I2000_T1.0_20251211_180017.pth"
+            }
+        },
+        "baseline": {
+            "iou": 0.09806708357007098,
+            "accuracy": 0.93654,
+            "precision": 0.10027612265644488,
+            "recall": 0.8165680473276146,
+            "chamfer_distance": 0.05115427763469585,
+            "hausdorff_distance": 0.22427237578565162,
+            "pred_to_gt_mean": 0.06029504828932609,
+            "gt_to_pred_mean": 0.042013506980065604,
+            "config": {
+                "num_spheres": 256,
+                "num_epochs": 256,
+                "model_path": "spherenet_models/chair/256_256_model.pth"
+            }
+        }
+    },
     "dog": {
         "ours": {
-            "iou": 0.6907488986753711,
-            "accuracy": 0.98596,
-            "precision": 0.6938053097314434,
-            "recall": 0.993662864379001
+            "iou": 0.6914235190066692,
+            "accuracy": 0.98604,
+            "precision": 0.6923417441315081,
+            "recall": 0.9980855137141157,
+            "chamfer_distance": 0.03443213100658298,
+            "hausdorff_distance": 1.0983404328536341,
+            "pred_to_gt_mean": 0.03862442285287282,
+            "gt_to_pred_mean": 0.03023983916029314,
+            "config": {
+                "num_convexes": 128,
+                "num_planes": 25,
+                "num_iterations": 4000,
+                "temperature": 1.0,
+                "model_path": "ablation_models/dog/dog_K128_H25_I4000_T1.0_20251208_014419.pth"
+            }
         },
         "baseline": {
             "iou": 0.5537634408597569,
             "accuracy": 0.94605,
             "precision": 0.5973944855888307,
-            "recall": 0.8834784903656856
+            "recall": 0.8834784903656856,
+            "chamfer_distance": 0.036029703851424656,
+            "hausdorff_distance": 0.16594622960336428,
+            "pred_to_gt_mean": 0.0289537519158542,
+            "gt_to_pred_mean": 0.043105655786995115,
+            "config": {
+                "num_spheres": 256,
+                "num_epochs": 256,
+                "model_path": "spherenet_models/dog/256_256_model.pth"
+            }
         }
     },
     "hand": {
         "ours": {
-            "iou": 0.5954391891841602,
-            "accuracy": 0.99042,
-            "precision": 0.5954391891841602,
-            "recall": 0.9999999999858156
+            "iou": 0.6630920464641369,
+            "accuracy": 0.99246,
+            "precision": 0.665470852011969,
+            "recall": 0.9946380696917608,
+            "chamfer_distance": 0.02374186321379299,
+            "hausdorff_distance": 0.23022238693563404,
+            "pred_to_gt_mean": 0.02588591316325871,
+            "gt_to_pred_mean": 0.02159781326432727,
+            "config": {
+                "num_convexes": 128,
+                "num_planes": 25,
+                "num_iterations": 4000,
+                "temperature": 1.0,
+                "model_path": "ablation_models/hand/hand_K128_H25_I4000_T1.0_20251208_023626.pth"
+            }
         },
         "baseline": {
             "iou": 0.4280397022326606,
             "accuracy": 0.95851,
             "precision": 0.471454600667368,
-            "recall": 0.822952557644254
+            "recall": 0.822952557644254,
+            "chamfer_distance": 0.033366083173828734,
+            "hausdorff_distance": 0.2652794395626724,
+            "pred_to_gt_mean": 0.021804111680813316,
+            "gt_to_pred_mean": 0.04492805466684416,
+            "config": {
+                "num_spheres": 256,
+                "num_epochs": 256,
+                "model_path": "spherenet_models/hand/256_256_model.pth"
+            }
         }
     },
     "pot": {
         "ours": {
-            "iou": 0.7267441860442878,
-            "accuracy": 0.98214,
-            "precision": 0.7314444102225702,
-            "recall": 0.9912353923163972
+            "iou": 0.7583176396711917,
+            "accuracy": 0.9846,
+            "precision": 0.7597484276705668,
+            "recall": 0.9975227085012489,
+            "chamfer_distance": 0.03231591912632926,
+            "hausdorff_distance": 0.6186816436015768,
+            "pred_to_gt_mean": 0.03412248129784615,
+            "gt_to_pred_mean": 0.03050935695481237,
+            "config": {
+                "num_convexes": 128,
+                "num_planes": 25,
+                "num_iterations": 4000,
+                "temperature": 1.0,
+                "model_path": "ablation_models/pot/pot_K128_H25_I4000_T1.0_20251208_032835.pth"
+            }
         },
         "baseline": {
             "iou": 0.6170938228103556,
             "accuracy": 0.93262,
             "precision": 0.6552223496043835,
-            "recall": 0.9138264747951579
+            "recall": 0.9138264747951579,
+            "chamfer_distance": 0.03214275254162419,
+            "hausdorff_distance": 0.3004794752945651,
+            "pred_to_gt_mean": 0.025904198688968996,
+            "gt_to_pred_mean": 0.038381306394279384,
+            "config": {
+                "num_spheres": 256,
+                "num_epochs": 256,
+                "model_path": "spherenet_models/pot/256_256_model.pth"
+            }
         }
     },
     "rod": {
         "ours": {
-            "iou": 0.6674436674384815,
-            "accuracy": 0.99144,
-            "precision": 0.6690031152595872,
-            "recall": 0.9965197215661656
+            "iou": 0.8011204481717916,
+            "accuracy": 0.99574,
+            "precision": 0.822627037384251,
+            "recall": 0.9683972911854583,
+            "chamfer_distance": 0.4613578325746628,
+            "hausdorff_distance": 3.755295500945664,
+            "pred_to_gt_mean": 0.8431956939914247,
+            "gt_to_pred_mean": 0.07951997115790094,
+            "config": {
+                "num_convexes": 16,
+                "num_planes": 15,
+                "num_iterations": 2000,
+                "temperature": 6.0,
+                "model_path": "ablation_models/rod/rod_K16_H15_I2000_T6.0_20251208_130230.pth"
+            }
         },
         "baseline": {
             "iou": 0.3899148657493256,
             "accuracy": 0.95342,
             "precision": 0.46845003933836593,
-            "recall": 0.6993187690845682
+            "recall": 0.6993187690845682,
+            "chamfer_distance": 0.04504812839472391,
+            "hausdorff_distance": 0.3159958308966378,
+            "pred_to_gt_mean": 0.019810388210161723,
+            "gt_to_pred_mean": 0.0702858685792861,
+            "config": {
+                "num_spheres": 256,
+                "num_epochs": 256,
+                "model_path": "spherenet_models/rod/256_256_model.pth"
+            }
         }
     },
     "sofa": {
         "ours": {
-            "iou": 0.7787610619428488,
-            "accuracy": 0.9915,
-            "precision": 0.7869542346092218,
-            "recall": 0.9868073878562876
+            "iou": 0.8040752351055169,
+            "accuracy": 0.9925,
+            "precision": 0.814285714281406,
+            "recall": 0.9846449136213395,
+            "chamfer_distance": 0.030513046267313805,
+            "hausdorff_distance": 0.2121623026005502,
+            "pred_to_gt_mean": 0.027510409267770358,
+            "gt_to_pred_mean": 0.03351568326685725,
+            "config": {
+                "num_convexes": 64,
+                "num_planes": 25,
+                "num_iterations": 2000,
+                "temperature": 1.0,
+                "model_path": "ablation_models/sofa/sofa_K64_H25_I2000_T1.0_20251207_201511.pth"
+            }
         },
         "baseline": {
             "iou": 0.5371418913204283,
             "accuracy": 0.94523,
             "precision": 0.5985497692809129,
-            "recall": 0.8396301188892475
+            "recall": 0.8396301188892475,
+            "chamfer_distance": 0.03370768032280959,
+            "hausdorff_distance": 0.24388382211197746,
+            "pred_to_gt_mean": 0.02155048486298605,
+            "gt_to_pred_mean": 0.045864875782633124,
+            "config": {
+                "num_spheres": 256,
+                "num_epochs": 256,
+                "model_path": "spherenet_models/sofa/256_256_model.pth"
+            }
+        }
+    },
+    "statue": {
+        "ours": {
+            "iou": 0.7430744160741821,
+            "accuracy": 0.99054,
+            "precision": 0.7442872687663532,
+            "recall": 0.9978118161852823,
+            "chamfer_distance": 0.021031114164476658,
+            "hausdorff_distance": 0.1446368226517104,
+            "pred_to_gt_mean": 0.020483652775563077,
+            "gt_to_pred_mean": 0.021578575553390242,
+            "config": {
+                "num_convexes": 64,
+                "num_planes": 25,
+                "num_iterations": 4000,
+                "temperature": 1.0,
+                "model_path": "ablation_models/statue/statue_K64_H25_I4000_T1.0_20251211_181258.pth"
+            }
+        },
+        "baseline": {
+            "iou": 0.583232931726322,
+            "accuracy": 0.95849,
+            "precision": 0.6682388128371468,
+            "recall": 0.8209440361774718,
+            "chamfer_distance": 0.03511120401816481,
+            "hausdorff_distance": 0.2653235409355918,
+            "pred_to_gt_mean": 0.02049753128295485,
+            "gt_to_pred_mean": 0.04972487675337477,
+            "config": {
+                "num_spheres": 256,
+                "num_epochs": 256,
+                "model_path": "spherenet_models/statue/256_256_model.pth"
+            }
         }
     }
 }

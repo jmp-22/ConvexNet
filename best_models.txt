@@ -1,6 +1,0 @@
-Bunny: 64, 25, 4000, 0.7
- python3 extract_mesh.py --object bunny --num-convexes 64 --num-planes 25 --num-iterations 4000 --model-path ablation_models/bunny/bunny_K64_H25_I4000_T0.7_20251211_173654.pth
-Chair: 32, 15, 2000, 1.0
- python3 extract_mesh.py --object chair --num-convexes 32 --num-planes 15 --num-iterations 2000 --model-path ablation_models/chair/chair_K32_H15_I2000_T1.0_20251211_180017.pth
-Statue: 64, 25, 4000, 1.0
- python3 extract_mesh.py --object statue --num-convexes 64 --num-planes 25 --num-iterations 4000 --model-path ablation_models/statue/statue_K64_H25_I4000_T1.0_20251211_181258.pth
