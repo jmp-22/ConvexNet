@@ -19,7 +19,8 @@ SCRIPTS = [
     'ablation_models/plot_convex_sweep.py',
     'ablation_models/plot_plane_sweep.py',
     'ablation_models/plot_temperature_sweep.py',
-    'ablation_models/plot_temperature_all_objects.py'
+    'ablation_models/plot_temperature_all_objects.py',
+    'ablation_models/compare_to_baseline.py',
 ]
 
 
@@ -58,7 +59,11 @@ def main():
         if not script_path.exists():
             print(f"Skipping missing script: {script_path}")
             continue
-        run_cmd([python_exec, str(script_path)], env=env)
+        try:
+            run_cmd([python_exec, str(script_path)], env=env)
+        except subprocess.CalledProcessError as e:
+            print(f"Script failed: {script_path} (exit {e.returncode}) - continuing to next script")
+            continue
 
 
 if __name__ == '__main__':

@@ -12,7 +12,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 from utils.convex import ConvexPrimitives
 from utils.spherenet import SphereNet, bsmin
-from utils.defaults import (DOG, HAND, POT, ROD, SOFA,
+from utils.defaults import (DOG, HAND, POT, ROD, SOFA, MODELS,
                             ORIGNAL_MODELS_DIR, DATA_DIR, CONVEX_MODELS_DIR, SPHERENET_MODELS_DIR)
 
 
@@ -228,7 +228,7 @@ def main():
     parser = argparse.ArgumentParser(description='Visualize model predictions vs ground truth')
     
     parser.add_argument('--object', type=str, default=DOG,
-                        choices=[DOG, HAND, POT, ROD, SOFA],
+                        choices=MODELS,
                         help='Object to visualize (default: dog)')
     parser.add_argument('--model-type', type=str, default='convex',
                         choices=['convex', 'sphere', 'both'],

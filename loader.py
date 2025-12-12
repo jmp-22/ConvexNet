@@ -10,13 +10,8 @@ import numpy as np
 import os
 import plotly.graph_objects as go # using plotly for 3D visualization in browser
 import pandas as pd
-from utils.defaults import DOG, HAND, POT, ROD, SOFA, ORIGNAL_MODELS_DIR, DATA_DIR
+from utils.defaults import DOG, MODELS, ORIGNAL_MODELS_DIR, DATA_DIR
 
-DOG = 'dog'
-HAND = 'hand'
-POT = 'pot'
-ROD = 'rod'
-SOFA = 'sofa'
 
 MODELS_LOCATION = ORIGNAL_MODELS_DIR
 EXPORT_LOCATION = DATA_DIR
@@ -96,7 +91,7 @@ def open_model(model):
 
 
 data = {}
-for model in [DOG, HAND, POT, ROD, SOFA]:
+for model in MODELS:
     points, occupancy = open_model(model)
     data[model] = {
         'points': points,
@@ -123,6 +118,7 @@ for key, value in data.items():
     print(f"\tTotal points: {len(points)}")
     
     # Export filtered point + occupancy data
+    os.makedirs(os.path.join(DATA_DIR, shape), exist_ok=True)
     filepath = os.path.join(DATA_DIR, shape, 'points_occupancy.npz')
     np.savez_compressed(
         filepath,

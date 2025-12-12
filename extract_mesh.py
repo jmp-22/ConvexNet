@@ -14,7 +14,7 @@ import argparse
 import os
 
 from utils.convex import ConvexPrimitives
-from utils.defaults import (DOG, HAND, POT, ROD, SOFA, DATA_DIR, CONVEX_MODELS_DIR)
+from utils.defaults import (DOG, MODELS, DATA_DIR, CONVEX_MODELS_DIR)
 
 # ============================================================================
 # MESH EXTRACTION FROM LEARNED CONVEX PARAMETERS
@@ -148,7 +148,7 @@ def extract_all_convex_meshes(model, logging=True, device='cpu'):
     
     meshes = []
     valid_indices = []
-    failed_reasons = {'extraction_failed': [], 'degenerate': []}
+    failed_reasons = []
         
     # Extract learned parameters as numpy arrays
     with torch.no_grad():
@@ -402,7 +402,7 @@ def main():
     
     # Model selection
     parser.add_argument('--object', type=str, default=DOG,
-                        choices=[DOG, HAND, POT, ROD, SOFA],
+                        choices=MODELS,
                         help='Object to extract mesh for (default: dog)')
     parser.add_argument('--num-convexes', type=int, default=16,
                         help='Number of convex primitives (default: 16)')
@@ -420,6 +420,8 @@ def main():
                         help='Create visualization PNG')
     parser.add_argument('--interactive', action='store_true',
                         help='Open interactive 3D viewer')
+    parser.add_argument('--model-path', type=str, nargs='?',
+                        help='Path to the trained model file (optional)')
     
     # Device
     parser.add_argument('--device', type=str, default='cpu',
@@ -440,8 +442,14 @@ def main():
     print(f"{'='*70}\n")
     
     # Load model
-    model_name = f"{args.num_convexes}_{args.num_planes}_{args.num_iterations}.pth"
-    model_path = os.path.join(CONVEX_MODELS_DIR, args.object, model_name)
+    if args.model_path:
+        model_path = args.model_path
+        if not os.path.exists(model_path):
+            print(f"ERROR: Specified model path does not exist: {model_path}")
+            return
+    else:
+        model_name = f"{args.num_convexes}_{args.num_planes}_{args.num_iterations}.pth"
+        model_path = os.path.join(CONVEX_MODELS_DIR, args.object, model_name)
     
     if not os.path.exists(model_path):
         print(f"ERROR: Model not found at {model_path}")

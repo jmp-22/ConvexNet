@@ -18,7 +18,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-DATA_CSV = "ablation_models/abalation_with_surface_extra.csv"
+DATA_CSV = "ablation_models/ablation_summary.csv"
 OUT_DIR = "ablation_models/graphs"
 
 
@@ -95,7 +95,8 @@ def main(args):
             df = df[df['temperature'] == args.temperature]
 
         if df.empty:
-            raise SystemExit(f"No rows found for object={object_name} with the provided filters")
+            print(f"No rows found for object={object_name} with the provided filters - skipping")
+            continue
 
         agg = aggregate_by_convexes(df)
         print(agg)

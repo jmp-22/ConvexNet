@@ -8,7 +8,7 @@ import trimesh
 import argparse
 from utils.dgcnn import DGCNNFeat
 from utils.spherenet import *
-from utils.defaults import ORIGNAL_MODELS_DIR, SPHERENET_MODELS_DIR, NUM_SPHERES, SPHERENET_NUM_EPOCHS
+from utils.defaults import ORIGNAL_MODELS_DIR, SPHERENET_MODELS_DIR, NUM_SPHERES, SPHERENET_NUM_EPOCHS, MODELS
 
 MODELS_LOCATION = 'original_models'
 
@@ -206,7 +206,7 @@ def main():
     # Parse command-line arguments
     parser = argparse.ArgumentParser(description='Train SphereNet baseline model')
     parser.add_argument('--object', type=str, default='dog',
-                        choices=['dog', 'hand', 'pot', 'rod', 'sofa'],
+                        choices=MODELS,
                         help='Object to train on (default: dog)')
     parser.add_argument('--num-spheres', type=int, default=NUM_SPHERES,
                         help='Number of sphere primitives (default: 256)')
@@ -310,7 +310,7 @@ def main():
                 loss_str += f" | {key}: {value:.6f}"
             print(loss_str)
         
-    os.makedirs(SPHERENET_MODELS_DIR, exist_ok=True)
+    os.makedirs(os.path.join(SPHERENET_MODELS_DIR, args.object), exist_ok=True)
     
     np.save(os.path.join(SPHERENET_MODELS_DIR, args.object, f"{args.num_spheres}_{args.num_epochs}_params.npy"), sphere_params.cpu().detach().numpy())
     
