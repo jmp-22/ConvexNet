@@ -1,4 +1,4 @@
-# CMPT 464 Final Project - Group 4: Convex Representation for 3D Shapes
+# CMPT 464 Final Project - Convex Representation for 3D Shapes
 
 A neural network approach for representing 3D shapes as unions of convex primitives, compared against a sphere-based baseline.
 
