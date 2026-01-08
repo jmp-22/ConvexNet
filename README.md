@@ -1,3 +1,5 @@
+<img width="2271" height="604" alt="all_models" src="https://github.com/user-attachments/assets/e1f2dbec-9087-44e3-b6cf-377f914fe53a" />
+
 # CMPT 464 Final Project - Convex Representation for 3D Shapes
 
 A neural network approach for representing 3D shapes as unions of convex primitives, compared against a sphere-based baseline.
